@@ -1,6 +1,6 @@
 {
-  "name": "Reloj y clima",
-  "short_name": "Reloj clima",
+  "name": "Climático",
+  "short_name": "Climático",
   "description": "Reloj horizontal con el tiempo, previsión, sol, luna, calidad del aire, UV y polen.",
   "lang": "es",
   "start_url": "./",

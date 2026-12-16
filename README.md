@@ -1,6 +1,8 @@
-# Reloj y clima
+# Climático
 
 Panel a pantalla completa para usar un móvil como reloj de escritorio en horizontal y estación meteorológica.
+
+El reloj ocupa la parte principal. Los paneles de la derecha (Ahora, Próximas horas, Próximos 7 días, Sol y luna, Aire/UV/polen) no se mueven solos: se cambian deslizando con el dedo o tocando los puntos, y la app recuerda el último que viste.
 
 - Reloj grande con segundos y fecha.
 - Tiempo actual, próximas 12 horas y 7 días.

@@ -1,6 +1,6 @@
 // Service worker: guarda la página para que arranque aunque falle la conexión.
 // Los datos del tiempo no se guardan aquí (la página los guarda en localStorage).
-const CACHE = 'reloj-clima-v2';
+const CACHE = 'climatico-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Reloj y clima</title>
+<title>Climático</title>
 <meta name="theme-color" content="#0a0a0b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -18,7 +18,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 svg{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#app{height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2.5vw;padding:max(3vh,env(safe-area-inset-top)) max(3vw,env(safe-area-inset-right)) max(3vh,env(safe-area-inset-bottom)) max(3vw,env(safe-area-inset-left));transition:filter 3s,transform 1s}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:2.5vw;padding:max(3vh,env(safe-area-inset-top)) max(3vw,env(safe-area-inset-right)) max(3vh,env(safe-area-inset-bottom)) max(3vw,env(safe-area-inset-left));transition:filter 3s,transform 1s}
 body.night #app{filter:brightness(.42) saturate(.7)}
 @media (orientation:portrait){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}}
 </style>
@@ -28,7 +28,7 @@ body.night #app{filter:brightness(.42) saturate(.7)}
 
 <style>
 #left{display:flex;flex-direction:column;justify-content:center}
-#time{font:300 min(15.5vw,44vh)/.88 'Inter Tight',system-ui,sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#time{font:300 min(16.5vw,50vh)/.88 'Inter Tight',system-ui,sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
 #sec{font-size:.2em;font-weight:500;color:var(--rose);letter-spacing:0;margin-left:.2em;vertical-align:.25em}
 #date{font-size:clamp(16px,5vh,28px);color:var(--mute);margin-top:2vh}
 #now{display:flex;align-items:center;gap:.5em;margin-top:3vh;font-size:clamp(20px,7vh,40px);font-weight:300;font-family:'Inter Tight',system-ui,sans-serif}
@@ -55,9 +55,10 @@ body.night #app{filter:brightness(.42) saturate(.7)}
 #panels{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
 #panels::-webkit-scrollbar{display:none}
 .panel{flex:0 0 100%;scroll-snap-align:start;padding-top:1.4vh;overflow:hidden;display:flex;flex-direction:column;gap:1.4vh}
-#dots{display:flex;gap:10px;justify-content:center;padding-top:1vh}
-#dots button{width:9px;height:9px;border-radius:50%;background:var(--line);padding:0}
-#dots button.on{background:var(--rose)}
+#dots{display:flex;gap:2px;justify-content:center;padding-top:.4vh}
+#dots button{width:30px;height:26px;padding:0;display:grid;place-items:center}
+#dots button::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--line);transition:background .2s,width .2s}
+#dots button.on::after{background:var(--rose);width:20px;border-radius:5px}
 .msg{margin:auto;color:var(--mute);text-align:center;font-size:15px;max-width:30ch}
 .lbl{font-size:12px;color:var(--mute)}
 .val{font-size:clamp(15px,4.4vh,20px);font-weight:600}
@@ -94,6 +95,7 @@ body.night #app{filter:brightness(.42) saturate(.7)}
 .hours .t{font-size:14px;font-weight:600}
 .hours .pc{flex:1;width:9px;min-height:30px;background:var(--line);border-radius:5px;display:flex;align-items:flex-end;overflow:hidden}
 .hours .pc i{display:block;width:100%;background:var(--dusk)}
+.hours .pp{font-variant-numeric:tabular-nums}
 .days{display:grid;gap:.6vh}
 .days div{display:grid;grid-template-columns:3.2em 26px 3em 2.4em minmax(0,1fr) 2.4em;align-items:center;gap:8px;font-size:14px}
 .days svg{width:24px;height:24px}
@@ -287,9 +289,9 @@ function renderHours() {
   const cols = [];
   for (let k = i; k < Math.min(i + 12, h.time.length); k++) {
     const p = h.precipitation_probability[k] ?? 0;
-    cols.push(`<div><span class="lbl">${pad(new Date(h.time[k]).getHours())}h</span>${icon(h.weather_code[k], !!h.is_day[k])}<span class="t">${r0(h.temperature_2m[k])}°</span><span class="pc" title="${p} %"><i style="height:${p}%"></i></span><span class="lbl">${p}%</span></div>`);
+    cols.push(`<div><span class="lbl">${pad(new Date(h.time[k]).getHours())}h</span>${icon(h.weather_code[k], !!h.is_day[k])}<span class="t">${r0(h.temperature_2m[k])}°</span><span class="pc" title="${p} %"><i style="height:${p}%"></i></span><span class="lbl pp">${p}</span></div>`);
   }
-  $('#pHours').innerHTML = '<div class="hours">' + cols.join('') + '</div><div class="lbl">Barras: probabilidad de lluvia</div>';
+  $('#pHours').innerHTML = '<div class="hours">' + cols.join('') + '</div><div class="lbl">Barras: probabilidad de lluvia (%)</div>';
 }
 const fDay = new Intl.DateTimeFormat('es-ES', {weekday:'short'});
 function renderDays() {
@@ -342,7 +344,7 @@ function renderSky() {
      <div class="kv" style="grid-template-columns:repeat(2,minmax(0,1fr))">
       <div><div class="lbl">Amanecer</div><div class="val">${hhmm(rise)}</div></div>
       <div><div class="lbl">Atardecer</div><div class="val">${hhmm(set)}</div></div>
-      <div style="grid-column:span 2"><div class="lbl">Horas de luz</div><div class="val">${dur(d.daylight_duration[0])} <span class="lbl">${diff != null ? `· mañana ${diff >= 0 ? '+' : ''}${diff} min` : ''}</span></div></div>
+      <div style="grid-column:span 2"><div class="lbl">Horas de luz</div><div class="val">${dur(d.daylight_duration[0])} <span class="lbl" style="white-space:nowrap">${diff != null ? `· mañana ${diff >= 0 ? '+' : ''}${diff} min` : ''}</span></div></div>
      </div></div>
      <div class="moon">${moonSvg(m.f)}<b>${m.name}</b>Iluminada ${r0(m.ill * 100)} %<br>Llena en ${m.toFull < 0.5 ? 'hoy' : r0(m.toFull) + ' días'}<br>Nueva en ${m.toNew < 0.5 ? 'hoy' : r0(m.toNew) + ' días'}</div></div>`;
 }
@@ -391,20 +393,20 @@ function nightCheck() {
 /* ---------- Carrusel de paneles ---------- */
 const P = $('#panels'), panels = [...document.querySelectorAll('.panel')];
 $('#dots').innerHTML = panels.map((p, i) => `<button aria-label="${p.dataset.t}" data-i="${i}"></button>`).join('');
-let idx = 0, pauseUntil = 0;
+/* Sin desplazamiento automático: solo cambia cuando deslizas o tocas un punto. Recuerda el último panel. */
+let idx = Math.min(panels.length - 1, Math.max(0, parseInt(LS.get('panel', 0)) || 0));
 function mark() {
   idx = Math.round(P.scrollLeft / Math.max(1, P.clientWidth));
   $('#ptitle').textContent = panels[idx]?.dataset.t || '';
   document.querySelectorAll('#dots button').forEach((b, i) => b.classList.toggle('on', i === idx));
+  LS.set('panel', idx);
 }
-const go = i => P.scrollTo({left: i * P.clientWidth, behavior: 'smooth'});
+const go = (i, smooth = true) => P.scrollTo({left: i * P.clientWidth, behavior: smooth ? 'smooth' : 'instant'});
 P.addEventListener('scroll', () => { clearTimeout(P._t); P._t = setTimeout(mark, 80); });
-$('#dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pauseUntil = Date.now() + 60e3; go(+b.dataset.i); } });
-['touchstart', 'pointerdown'].forEach(ev => P.addEventListener(ev, () => { pauseUntil = Date.now() + 60e3; }, {passive: true}));
+$('#dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
 document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(Math.min(panels.length - 1, idx + 1)); if (e.key === 'ArrowLeft') go(Math.max(0, idx - 1)); });
-setInterval(() => { if (Date.now() > pauseUntil && !$('#dlg').classList.contains('on')) go((idx + 1) % panels.length); }, 12000);
-window.addEventListener('resize', () => go(idx));
-mark();
+window.addEventListener('resize', () => go(idx, false));
+go(idx, false); mark();
 
 /* ---------- Pantalla siempre encendida, pantalla completa y desplazamiento anti-marcas ---------- */
 let lock = null;
