@@ -393,20 +393,33 @@ function nightCheck() {
 /* ---------- Carrusel de paneles ---------- */
 const P = $('#panels'), panels = [...document.querySelectorAll('.panel')];
 $('#dots').innerHTML = panels.map((p, i) => `<button aria-label="${p.dataset.t}" data-i="${i}"></button>`).join('');
-/* Sin desplazamiento automático: solo cambia cuando deslizas o tocas un punto. Recuerda el último panel. */
-let idx = Math.min(panels.length - 1, Math.max(0, parseInt(LS.get('panel', 0)) || 0));
-function mark() {
-  idx = Math.round(P.scrollLeft / Math.max(1, P.clientWidth));
-  $('#ptitle').textContent = panels[idx]?.dataset.t || '';
+/* Sin desplazamiento automático: el panel solo cambia cuando deslizas o tocas un punto.
+   Los cambios de tamaño (girar, pantalla completa, arranque de la app) nunca mueven el panel. */
+const N = panels.length, clamp = i => Math.min(N - 1, Math.max(0, i | 0));
+let idx = clamp(parseInt(LS.get('panel', 0)) || 0), userAt = 0, lockUntil = 0;
+function show() {
+  $('#ptitle').textContent = panels[idx].dataset.t;
   document.querySelectorAll('#dots button').forEach((b, i) => b.classList.toggle('on', i === idx));
-  LS.set('panel', idx);
 }
-const go = (i, smooth = true) => P.scrollTo({left: i * P.clientWidth, behavior: smooth ? 'smooth' : 'instant'});
-P.addEventListener('scroll', () => { clearTimeout(P._t); P._t = setTimeout(mark, 80); });
+function go(i, smooth = true) {
+  idx = clamp(i); LS.set('panel', idx); show();
+  lockUntil = Date.now() + (smooth ? 900 : 150);
+  P.scrollTo({left: idx * P.clientWidth, behavior: smooth ? 'smooth' : 'instant'});
+}
+const realign = () => P.scrollTo({left: idx * P.clientWidth, behavior: 'instant'});
+function settled() {
+  const n = clamp(Math.round(P.scrollLeft / Math.max(1, P.clientWidth)));
+  if (Date.now() - userAt < 1500 && Date.now() > lockUntil) { if (n !== idx) { idx = n; LS.set('panel', idx); show(); } }
+  else if (Date.now() > lockUntil && Math.abs(P.scrollLeft - idx * P.clientWidth) > 2) realign();
+}
+const touched = () => { userAt = Date.now(); lockUntil = 0; };
+['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'wheel'].forEach(ev => P.addEventListener(ev, touched, {passive: true}));
+P.addEventListener('scroll', () => { if (Date.now() - userAt < 1500) userAt = Date.now(); clearTimeout(P._t); P._t = setTimeout(settled, 120); });
 $('#dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
-document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(Math.min(panels.length - 1, idx + 1)); if (e.key === 'ArrowLeft') go(Math.max(0, idx - 1)); });
-window.addEventListener('resize', () => go(idx, false));
-go(idx, false); mark();
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(idx + 1); if (e.key === 'ArrowLeft') go(idx - 1); });
+new ResizeObserver(() => { lockUntil = Date.now() + 150; realign(); }).observe(P);
+window.addEventListener('resize', () => { lockUntil = Date.now() + 150; realign(); });
+show(); realign();
 
 /* ---------- Pantalla siempre encendida, pantalla completa y desplazamiento anti-marcas ---------- */
 let lock = null;
